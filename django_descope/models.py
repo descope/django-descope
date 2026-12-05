@@ -4,6 +4,7 @@ from django.contrib import auth
 from django.core.cache import cache
 
 from descope import SESSION_TOKEN_NAME
+from descope.exceptions import ERROR_TYPE_INVALID_TOKEN, AuthException
 
 from django_descope import descope_client
 from django_descope.conf import settings
@@ -21,22 +22,26 @@ class DescopeUser(auth.get_user_model()):  # type: ignore
     def sync(self, session, refresh):
         self.session_token = session[SESSION_TOKEN_NAME]  # this should always exist
         self.refresh_token = refresh
-        self.username = self._me.get("userId")
+        sub = self.session_token.get("sub")
+        key = f"descope_me:{sub}"  # noqa: E231
+        me = cache.get(key)
+        if me is None:
+            me = descope_client.me(refresh)
+            # the refresh token comes from the client and may belong to another user than the session token
+            if not sub or me.get("userId") != sub:
+                raise AuthException(
+                    401, ERROR_TYPE_INVALID_TOKEN, "Session and refresh tokens belong to different users"
+                )
+            cache.set(key, me)
+        self.username = me.get("userId")
         self.user = self.username
-        self.email = self._me.get("email")
+        self.email = me.get("email")
         self.is_staff = descope_client.validate_roles(self.session_token, [settings.DESCOPE_IS_STAFF_ROLE])
         self.is_superuser = descope_client.validate_roles(self.session_token, [settings.DESCOPE_IS_SUPERUSER_ROLE])
         self.save()
 
     def __str__(self):
         return f"DescopeUser {self.username}"
-
-    @property
-    def _me(self):
-        return cache.get_or_set(
-            f"descope_me:{self.username}",  # noqa: E231
-            lambda: descope_client.me(self.refresh_token),
-        )
 
     def get_username(self):
         return self.username
