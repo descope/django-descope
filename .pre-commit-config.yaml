@@ -17,22 +17,22 @@ repos:
         entry: "print"
         language: pygrep
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.15.17
+    rev: v0.17.5
     hooks:
       - id: ruff-check
         args: [--fix]
       - id: ruff-format
   - repo: https://github.com/astral-sh/uv-pre-commit
-    rev: 0.11.21
+    rev: 0.13.13
     hooks:
       - id: uv-lock
         files: pyproject.toml
   - repo: https://github.com/FHPythonUtils/LicenseCheck
-    rev: 2025.1.0
+    rev: 2026.0.8
     hooks:
       - id: licensecheck
   - repo: https://github.com/compilerla/conventional-pre-commit
-    rev: v4.4.0
+    rev: v4.5.0
     hooks:
       - id: conventional-pre-commit
         stages: [commit-msg]

@@ -4,6 +4,9 @@
     "local>descope/renovate-config"
   ],
   "rangeStrategy": "widen",
+  "pre-commit": {
+    "enabled": true
+  },
   "lockFileMaintenance": {
     "enabled": true,
     "automerge": true
