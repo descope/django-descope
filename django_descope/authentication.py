@@ -64,7 +64,12 @@ class DescopeAuthentication(BaseBackend):
                 return None
 
             user, _ = DescopeUser.objects.get_or_create(username=username)
-            user.sync(validated_session, refresh_token)
+            try:
+                user.sync(validated_session, refresh_token)
+            except AuthException as e:
+                logger.warning(e)
+                logout(request)
+                return None
             request.session[SESSION_COOKIE_NAME] = user.session_token["jwt"]
             return user
         else:
