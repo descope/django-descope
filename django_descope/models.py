@@ -25,13 +25,15 @@ class DescopeUser(auth.get_user_model()):  # type: ignore
         sub = self.session_token.get("sub")
         key = f"descope_me:{sub}"  # noqa: E231
         me = cache.get(key)
-        if me is None:
+        cached = me is not None
+        if not cached:
             me = descope_client.me(refresh)
-            # the refresh token comes from the client and may belong to another user than the session token
-            if not sub or me.get("userId") != sub:
-                raise AuthException(
-                    401, ERROR_TYPE_INVALID_TOKEN, "Session and refresh tokens belong to different users"
-                )
+        # the refresh token comes from the client and may belong to another user than the session token;
+        # cached entries are checked too, since older versions cached me() without this check
+        if not sub or me.get("userId") != sub:
+            cache.delete(key)
+            raise AuthException(401, ERROR_TYPE_INVALID_TOKEN, "Session and refresh tokens belong to different users")
+        if not cached:
             cache.set(key, me)
         self.username = me.get("userId")
         self.user = self.username

@@ -35,6 +35,14 @@ class SyncTokenOwnerTestCase(TestCase):
         self.assertEqual(victim.username, "victim")
         self.assertIsNone(cache.get("descope_me:victim"))
 
+    def test_poisoned_cache_entry_is_rejected(self):
+        victim = DescopeUser.objects.create(username="victim")
+        cache.set("descope_me:victim", {"userId": "attacker", "email": "a@x.test"})
+        self.assertIsNone(DescopeAuthentication().authenticate(self.request))
+        victim.refresh_from_db()
+        self.assertEqual(victim.username, "victim")
+        self.assertIsNone(cache.get("descope_me:victim"))
+
     def test_matching_tokens_sync(self):
         with mock.patch.object(descope_client, "me", return_value={"userId": "victim", "email": "v@x.test"}):
             user = DescopeAuthentication().authenticate(self.request)
