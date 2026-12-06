@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.1.0](https://github.com/descope/django-descope/compare/django-descope-v3.0.1...django-descope-v3.1.0) (2026-12-06)
+
+
+### Features
+
+* support Python 3.15 ([#622](https://github.com/descope/django-descope/issues/622)) ([4dace2f](https://github.com/descope/django-descope/commit/4dace2f7b087815a03fe6f193ffd2d5333c2a493))
+
+
+### Bug Fixes
+
+* reject refresh token of another user in session sync ([#619](https://github.com/descope/django-descope/issues/619)) ([3bac533](https://github.com/descope/django-descope/commit/3bac533dce951576b028da6116e2a626f5e2646f))
+
 ## [3.0.1](https://github.com/descope/django-descope/compare/django-descope-v3.0.0...django-descope-v3.0.1) (2026-10-23)
 
 
