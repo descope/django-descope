@@ -847,7 +847,7 @@ wheels = [
 
 [[package]]
 name = "django-descope"
-version = "3.0.1"
+version = "3.1.0"
 source = { editable = "." }
 default-groups = "all"
 dependencies = [
