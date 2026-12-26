@@ -61,7 +61,7 @@ dev = [
     "python-dotenv==1.2.4; python_version >= '3.10'",
     "django-debug-toolbar; python_version < '3.10'",
     "django-debug-toolbar==8.0.0; python_version >= '3.10'",
-    "django-stubs==6.1.2; python_version >= '3.11'",
+    "django-stubs==6.1.3; python_version >= '3.11'",
     "licensecheck==2026.0.8; python_version >= '3.12'",
 ]
 
